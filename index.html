@@ -37,73 +37,73 @@
 
     <div id="root"></div>
 
-    <script type="text/babel" data-type="module">
-        import React, { useState, useEffect, useMemo, useRef } from 'react';
-        import { createRoot } from 'react-dom/client';
-        import { Check, RotateCcw, BookOpen, GraduationCap, Filter, Brain, TrendingUp, Layers, ChevronDown, CircleDashed, PenLine, Download, Upload, Search, Sparkles, Send, X, AlertCircle } from 'lucide-react';
+<script type="text/babel" data-type="module">
+    import React, { useState, useEffect, useMemo, useRef } from 'react';
+    import { createRoot } from 'react-dom/client';
+    import { Check, RotateCcw, BookOpen, GraduationCap, Filter, Brain, TrendingUp, Layers, ChevronDown, CircleDashed, PenLine, Download, Upload, Search, Sparkles, Send, X, AlertCircle } from 'lucide-react';
 
-        // ==========================================
-        //  Gemini AI API 
-        //  請填入您的 API Key
-        // ==========================================
-        const apiKey = ""; 
+    // ==========================================
+    //  Gemini AI API 
+    //  請填入您的 API Key
+    // ==========================================
+    const apiKey = ""; 
 
-        const callGeminiAPI = async (word, sentence) => {
-            if (!apiKey) {
-                return new Promise((resolve) => {
-                setTimeout(() => {
-                    resolve({
-                    isCorrect: true,
-                    feedback: "這是一個結構不錯的句子！(Demo 模式 - 請設定 API Key)",
-                    improved: sentence + " (Enhanced by AI)",
-                    score: "Band 7.0 (Demo)"
-                    });
-                }, 1000);
+    const callGeminiAPI = async (word, sentence) => {
+        if (!apiKey) {
+            return new Promise((resolve) => {
+            setTimeout(() => {
+                resolve({
+                isCorrect: true,
+                feedback: "這是一個結構不錯的句子！(Demo 模式 - 請設定 API Key)",
+                improved: sentence + " (Enhanced by AI)",
+                score: "Band 7.0 (Demo)"
                 });
-            }
+            }, 1000);
+            });
+        }
+        
+        const prompt = `
+            You are an expert IELTS tutor. The student is practicing the vocabulary word: "${word}".
+            The student wrote this sentence: "${sentence}"
             
-            const prompt = `
-                You are an expert IELTS tutor. The student is practicing the vocabulary word: "${word}".
-                The student wrote this sentence: "${sentence}"
-                
-                Please analyze it and return a JSON object with these fields:
-                1. "isCorrect": boolean (is the grammar and usage of the target word correct?)
-                2. "feedback": string (Explain any errors, or praise good usage. Focus on collocations. Keep it under 40 words. Use Traditional Chinese).
-                3. "improved": string (A Band 8.0+ version of the sentence, strictly using the target word "${word}").
-                4. "score": string (Estimated IELTS Band for this sentence, e.g., "Band 6.5").
-            `;
+            Please analyze it and return a JSON object with these fields:
+            1. "isCorrect": boolean (is the grammar and usage of the target word correct?)
+            2. "feedback": string (Explain any errors, or praise good usage. Focus on collocations. Keep it under 40 words. Use Traditional Chinese).
+            3. "improved": string (A Band 8.0+ version of the sentence, strictly using the target word "${word}").
+            4. "score": string (Estimated IELTS Band for this sentence, e.g., "Band 6.5").
+        `;
 
-            try {
-                const response = await fetch(
-                `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
-                {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                    contents: [{ parts: [{ text: prompt }] }],
-                    generationConfig: { responseMimeType: "application/json" }
-                    }),
-                }
-                );
-
-                const data = await response.json();
-                const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-                return JSON.parse(text);
-            } catch (error) {
-                console.error("Gemini API Error:", error);
-                return {
-                isCorrect: false,
-                feedback: "AI 連線發生錯誤，請檢查 API Key 或網路連線。",
-                improved: "",
-                score: "-"
-                };
+        try {
+            const response = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+            {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { responseMimeType: "application/json" }
+                }),
             }
-        };
+            );
 
-        // ==========================================
-        //  資料庫：單字列表
-        // ==========================================
-        const INITIAL_DATA = [
+            const data = await response.json();
+            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            return JSON.parse(text);
+        } catch (error) {
+            console.error("Gemini API Error:", error);
+            return {
+            isCorrect: false,
+            feedback: "AI 連線發生錯誤，請檢查 API Key 或網路連線。",
+            improved: "",
+            score: "-"
+            };
+        }
+    };
+
+    // ==========================================
+    //  資料庫：單字列表
+    // ==========================================
+    const INITIAL_DATA = [
     // --- Sublist 1 ---
     {id:101,category:"Sublist 1",word:"analysis",meaning:"分析",definition:"Detailed examination of the elements or structure of something.",examples:["The comprehensive analysis of the data revealed significant correlations between income and health.","Further analysis is required to understand the long-term effects of this policy."],collocations:["statistical analysis","in-depth analysis","perform an analysis"]},
     {id:102,category:"Sublist 1",word:"approach",meaning:"方法；途徑",definition:"A way of dealing with a situation or problem.",examples:["To resolve the conflict, the committee decided to adopt a more holistic approach.","His pragmatic approach to management has improved the company's efficiency significantly."],collocations:["adopt an approach","pragmatic approach","holistic approach"]},
@@ -738,404 +738,408 @@
     {id:1112,category:"Essay Terms",word:"secondly",meaning:"其次",definition:"Introduce second point.",examples:["Secondly, we must look at the environmental impact.","And secondly, I simply don't have enough money."],collocations:["firstly... secondly..."]}
 ];
 
+    // ==========================================
+    //  組件：單字卡片
+    // ==========================================
+    const WordCard = ({ word, status, note, onStatusChange, onNoteChange }) => {
+        const isMastered = status === 'mastered';
+        const isReview = status === 'review';
+        const [localNote, setLocalNote] = useState(note || '');
+        const [isAIOpen, setIsAIOpen] = useState(false);
 
-        // ==========================================
-        //  組件：單字卡片
-        // ==========================================
-        const WordCard = ({ word, status, note, onStatusChange, onNoteChange }) => {
-            const isMastered = status === 'mastered';
-            const isReview = status === 'review';
-            // 使用 useEffect 確保當外部 note 改變時 (例如匯入後)，內部狀態也會更新
-            const [localNote, setLocalNote] = useState(note || '');
-            const [isAIOpen, setIsAIOpen] = useState(false);
+        useEffect(() => {
+            setLocalNote(note || '');
+        }, [note]);
 
-            useEffect(() => {
-                setLocalNote(note || '');
-            }, [note]);
-
-            const handleNoteBlur = () => {
-                if (localNote !== note) {
-                    onNoteChange(word.id, localNote);
-                }
-            };
-
-            return (
-                <div className={`relative overflow-hidden rounded-xl border transition-all duration-300 hover:shadow-lg flex flex-col h-full bg-white ${isMastered ? 'border-green-200 shadow-sm' : isReview ? 'border-orange-200 shadow-sm ring-1 ring-orange-100' : 'border-gray-200 shadow-sm'}`}>
-                <div className={`h-1.5 w-full transition-colors duration-300 ${isMastered ? 'bg-green-500' : isReview ? 'bg-orange-400' : 'bg-gray-300'}`} />
-                <div className="p-6 flex-1 flex flex-col">
-                    <div className="flex justify-between items-start mb-1">
-                    <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider bg-gray-100 px-2 py-0.5 rounded">{word.category}</span>
-                    <span className={`px-3 py-1 text-xs rounded-full font-bold uppercase tracking-wide transition-colors duration-300 ${isMastered ? 'bg-green-100 text-green-700' : isReview ? 'bg-orange-100 text-orange-700' : 'bg-gray-100 text-gray-500'}`}>
-                        {isMastered ? '已學會' : isReview ? '需複習' : '尚未標記'}
-                    </span>
-                    </div>
-                    <div className="mb-4 mt-2">
-                        <h3 className="text-2xl font-bold text-gray-800 tracking-tight">{word.word}</h3>
-                        <p className="text-lg text-blue-600 font-medium mt-1">{word.meaning}</p>
-                    </div>
-                    <div className="mb-5 bg-gray-50 p-3 rounded-lg border border-gray-100">
-                    <p className="text-gray-500 text-xs font-semibold uppercase tracking-wider mb-1">Definition</p>
-                    <p className="text-gray-700 leading-relaxed font-serif italic">{word.definition}</p>
-                    </div>
-                    {word.collocations && word.collocations.length > 0 && (
-                    <div className="mb-4">
-                        <div className="flex items-center gap-2 mb-2">
-                        <div className="p-1 bg-purple-100 rounded text-purple-600"><Brain size={16} /></div>
-                        <p className="text-sm font-bold text-gray-700">寫作搭配詞</p>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                        {word.collocations.map((col, idx) => (
-                            <span key={idx} className="bg-purple-50 text-purple-700 px-2.5 py-1 rounded text-sm border border-purple-100 font-medium">{col}</span>
-                        ))}
-                        </div>
-                    </div>
-                    )}
-                    {word.examples && word.examples.length > 0 && (
-                    <div className="mb-6">
-                        <div className="flex items-center gap-2 mb-2">
-                        <div className="p-1 bg-gray-100 rounded text-gray-500"><BookOpen size={16} /></div>
-                        <p className="text-sm font-bold text-gray-700">例句</p>
-                        </div>
-                        <ul className="space-y-2">
-                        {word.examples.map((ex, idx) => (
-                            <li key={idx} className="text-gray-600 text-sm pl-3 border-l-2 border-gray-200">{ex}</li>
-                        ))}
-                        </ul>
-                    </div>
-                    )}
-
-                    {/* AI 功能區 */}
-                    {isAIOpen ? (
-                    <AIPracticePanel word={word.word} onClose={() => setIsAIOpen(false)} />
-                    ) : (
-                    <button 
-                        onClick={() => setIsAIOpen(true)}
-                        className="mb-4 w-full flex items-center justify-center gap-2 py-2 bg-indigo-50 text-indigo-600 rounded-lg text-sm font-medium hover:bg-indigo-100 transition-colors border border-indigo-100"
-                    >
-                        <Sparkles size={16} />
-                        AI 練習 (Writing Check)
-                    </button>
-                    )}
-
-                    <div className="mb-4 mt-auto">
-                    <div className="flex items-center justify-between mb-2">
-                         <div className="flex items-center gap-2 text-gray-400"><PenLine size={14} /><span className="text-xs font-medium">個人筆記</span></div>
-                         {localNote && localNote !== note && <span className="text-xs text-orange-500 font-medium">編輯中 (點擊外部以儲存)</span>}
-                    </div>
-                    <textarea
-                        value={localNote}
-                        onChange={(e) => setLocalNote(e.target.value)}
-                        onBlur={handleNoteBlur}
-                        placeholder="點擊此處新增記憶筆記..."
-                        className="w-full text-sm p-3 bg-yellow-50 border border-yellow-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-200 resize-none transition-all placeholder-gray-400 text-gray-700 min-h-[60px]"
-                    />
-                    </div>
-                    <div className="grid grid-cols-2 gap-3 pt-4 border-t border-gray-100">
-                    <button onClick={() => onStatusChange(word.id, 'review')} className={`flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-all ${isReview ? 'bg-orange-100 text-orange-800 ring-2 ring-orange-200' : 'bg-white text-gray-500 border border-gray-200 hover:bg-orange-50'}`}><RotateCcw size={16} />需複習</button>
-                    <button onClick={() => onStatusChange(word.id, 'mastered')} className={`flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-all ${isMastered ? 'bg-green-100 text-green-800 ring-2 ring-green-200' : 'bg-gray-900 text-white hover:bg-gray-700 shadow-md'}`}><Check size={16} />已學會</button>
-                    </div>
-                </div>
-                </div>
-            );
+        const handleNoteBlur = () => {
+            if (localNote !== note) {
+                onNoteChange(word.id, localNote);
+            }
         };
 
-        // ==========================================
-        //  組件：AI 練習面板
-        // ==========================================
-        const AIPracticePanel = ({ word, onClose }) => {
-            const [sentence, setSentence] = useState("");
-            const [isLoading, setIsLoading] = useState(false);
-            const [result, setResult] = useState(null);
-
-            const handleCheck = async () => {
-                if (!sentence.trim()) return;
-                setIsLoading(true);
-                const aiResponse = await callGeminiAPI(word, sentence);
-                setResult(aiResponse);
-                setIsLoading(false);
-            };
-
-            return (
-                <div className="bg-indigo-50 rounded-lg p-4 mt-4 border border-indigo-100 animate-fade-in">
-                <div className="flex justify-between items-center mb-2">
-                    <div className="flex items-center gap-2 text-indigo-700 font-bold">
-                    <Sparkles size={16} />
-                    <span>AI 造句糾察隊</span>
-                    </div>
-                    <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-                    <X size={16} />
-                    </button>
+        return (
+            <div className={`relative overflow-hidden rounded-xl border transition-all duration-300 hover:shadow-lg flex flex-col h-full bg-white ${isMastered ? 'border-green-200 shadow-sm' : isReview ? 'border-orange-200 shadow-sm ring-1 ring-orange-100' : 'border-gray-200 shadow-sm'}`}>
+            <div className={`h-1.5 w-full transition-colors duration-300 ${isMastered ? 'bg-green-500' : isReview ? 'bg-orange-400' : 'bg-gray-300'}`} />
+            <div className="p-6 flex-1 flex flex-col">
+                <div className="flex justify-between items-start mb-1">
+                <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider bg-gray-100 px-2 py-0.5 rounded">{word.category}</span>
+                <span className={`px-3 py-1 text-xs rounded-full font-bold uppercase tracking-wide transition-colors duration-300 ${isMastered ? 'bg-green-100 text-green-700' : isReview ? 'bg-orange-100 text-orange-700' : 'bg-gray-100 text-gray-500'}`}>
+                    {isMastered ? '已學會' : isReview ? '需複習' : '尚未標記'}
+                </span>
                 </div>
-
-                {!result ? (
-                    <>
-                    <p className="text-xs text-gray-500 mb-3">
-                        試著用 <span className="font-bold text-indigo-600">{word}</span> 造一個句子，AI 會幫你檢查文法與搭配詞！
-                    </p>
-                    <div className="relative">
-                        <textarea
-                        value={sentence}
-                        onChange={(e) => setSentence(e.target.value)}
-                        placeholder={`E.g. The impact of climate change is ${word}...`}
-                        className="w-full text-sm p-3 pr-10 bg-white border border-indigo-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300 resize-none h-20"
-                        />
-                        <button
-                        onClick={handleCheck}
-                        disabled={isLoading || !sentence.trim()}
-                        className={`absolute bottom-2 right-2 p-1.5 rounded-md transition-all ${
-                            sentence.trim() ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-gray-200 text-gray-400'
-                        }`}
-                        >
-                        {isLoading ? <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" /> : <Send size={14} />}
-                        </button>
-                    </div>
-                    </>
-                ) : (
-                    <div className="space-y-3">
-                    <div className="flex items-center gap-2">
-                        <span className={`text-xs font-bold px-2 py-0.5 rounded ${result.isCorrect ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                        {result.isCorrect ? 'Correct Usage' : 'Needs Improvement'}
-                        </span>
-                        <span className="text-xs font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded">
-                        {result.score}
-                        </span>
-                    </div>
-                    
-                    <div className="bg-white p-3 rounded border border-indigo-100">
-                        <p className="text-xs text-gray-500 font-bold mb-1">AI 建議：</p>
-                        <p className="text-sm text-gray-700">{result.feedback}</p>
-                    </div>
-
-                    <div className="bg-green-50 p-3 rounded border border-green-100">
-                        <p className="text-xs text-green-600 font-bold mb-1">Band 8+ 優化句：</p>
-                        <p className="text-sm text-gray-800 italic">"{result.improved}"</p>
-                    </div>
-
-                    <button 
-                        onClick={() => { setResult(null); setSentence(""); }}
-                        className="text-xs text-indigo-600 underline hover:text-indigo-800 w-full text-center mt-2"
-                    >
-                        再試一次
-                    </button>
-                    </div>
-                )}
+                <div className="mb-4 mt-2">
+                    <h3 className="text-2xl font-bold text-gray-800 tracking-tight">{word.word}</h3>
+                    <p className="text-lg text-blue-600 font-medium mt-1">{word.meaning}</p>
                 </div>
-            );
-        };
-
-        // ==========================================
-        //  主應用程式 (App 組件)
-        // ==========================================
-        const App = () => {
-            const [wordStates, setWordStates] = useState({});
-            const [wordNotes, setWordNotes] = useState({});
-            const [statusFilter, setStatusFilter] = useState('all'); 
-            const [categoryFilter, setCategoryFilter] = useState('All Lists');
-            const [searchTerm, setSearchTerm] = useState('');
-            const fileInputRef = useRef(null);
-
-            // 初始化：從 localStorage 載入
-            useEffect(() => {
-                const savedProgress = JSON.parse(localStorage.getItem('ielts-vocab-progress')) || {};
-                const savedNotes = JSON.parse(localStorage.getItem('ielts-vocab-notes')) || {};
-                setWordStates(savedProgress);
-                setWordNotes(savedNotes);
-            }, []);
-
-            // 更新：同時更新 State 和 localStorage
-            // 重要修改：強制將 Key 轉為 String，確保 JSON 備份回來的資料能正確對應
-            const handleStatusChange = (id, newStatus) => {
-                const idStr = String(id);
-                const newStates = { ...wordStates, [idStr]: newStatus };
-                setWordStates(newStates);
-                localStorage.setItem('ielts-vocab-progress', JSON.stringify(newStates));
-            };
-
-            const handleNoteChange = (id, note) => {
-                const idStr = String(id);
-                const newNotes = { ...wordNotes, [idStr]: note };
-                setWordNotes(newNotes);
-                localStorage.setItem('ielts-vocab-notes', JSON.stringify(newNotes));
-            };
-
-            const handleSyncData = (newProgress, newNotes) => {
-                // 確保匯入的資料也是以 String 為 Key，雖然 JSON.parse 本來就是，但多一層防護
-                setWordStates(newProgress || {});
-                setWordNotes(newNotes || {});
-                localStorage.setItem('ielts-vocab-progress', JSON.stringify(newProgress || {}));
-                localStorage.setItem('ielts-vocab-notes', JSON.stringify(newNotes || {}));
-            };
-
-            const handleExport = () => {
-                const backupData = { progress: wordStates, notes: wordNotes, exportedAt: new Date().toISOString(), version: "1.2" };
-                const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: "application/json" });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `ielts-vocab-backup-${new Date().toISOString().split('T')[0]}.json`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-            };
-
-            const handleImportClick = () => {
-                fileInputRef.current.click();
-            };
-
-            const handleFileChange = (event) => {
-                const file = event.target.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                try {
-                    const importedData = JSON.parse(e.target.result);
-                    if (importedData.progress) {
-                    if (confirm("這將會覆蓋您目前的進度。確定要還原嗎？")) {
-                        handleSyncData(importedData.progress, importedData.notes);
-                        alert("還原成功：本地進度已從備份檔案還原。");
-                    }
-                    } else {
-                        alert("錯誤：無效的備份檔案。");
-                    }
-                } catch (err) {
-                    alert("讀取錯誤：無法解析備份檔案。");
-                }
-                event.target.value = '';
-                };
-                reader.readAsText(file);
-            };
-
-            const availableCategories = useMemo(() => {
-                const categories = new Set(INITIAL_DATA.map(w => w.category));
-                return ['All Lists', ...Array.from(categories).sort()];
-            }, []);
-
-            const { filteredList, stats } = useMemo(() => {
-                const fullList = INITIAL_DATA.map(word => ({
-                ...word,
-                // 強制將 word.id 轉為 String 來查找狀態，解決數字/字串不匹配問題
-                status: wordStates[String(word.id)] || 'unmarked',
-                note: wordNotes[String(word.id)] || ''
-                }));
-
-                let listAfterCategory = fullList;
-                if (categoryFilter !== 'All Lists') {
-                listAfterCategory = fullList.filter(w => w.category === categoryFilter);
-                }
-
-                if (searchTerm) {
-                const lowerTerm = searchTerm.toLowerCase();
-                listAfterCategory = listAfterCategory.filter(w => 
-                    w.word.toLowerCase().includes(lowerTerm) || 
-                    w.meaning.includes(lowerTerm)
-                );
-                }
-
-                const finalFilteredList = listAfterCategory.filter(word => {
-                if (statusFilter === 'all') return true;
-                return word.status === statusFilter;
-                });
-
-                const currentStats = {
-                total: listAfterCategory.length,
-                mastered: listAfterCategory.filter(w => w.status === 'mastered').length,
-                review: listAfterCategory.filter(w => w.status === 'review').length,
-                unmarked: listAfterCategory.filter(w => w.status === 'unmarked').length
-                };
-
-                return { filteredList: finalFilteredList, stats: currentStats };
-            }, [wordStates, wordNotes, statusFilter, categoryFilter, searchTerm]);
-
-            const progressPercentage = stats.total > 0 ? Math.round((stats.mastered / stats.total) * 100) : 0;
-
-            return (
-                <div className="min-h-screen bg-gray-50 text-gray-800 font-sans pb-12">
-                <input type="file" ref={fileInputRef} onChange={handleFileChange} style={{ display: 'none' }} accept=".json" />
-
-                {/* Header */}
-                <div className="bg-white border-b border-gray-200 sticky top-0 z-20 shadow-sm">
-                    <div className="max-w-6xl mx-auto px-4 md:px-6 py-4">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div className="flex items-center gap-3">
-                        <div className="bg-blue-600 p-2 rounded-lg text-white"><GraduationCap size={24} /></div>
-                        <div><h1 className="text-xl md:text-2xl font-bold text-gray-900">IELTS Vocab Master</h1><p className="text-xs text-gray-500">Standalone Version</p></div>
-                        </div>
-                        <div className="flex-1 max-w-md w-full">
-                        <div className="flex justify-between text-xs font-medium text-gray-500 mb-1.5">
-                            <span>{categoryFilter === 'All Lists' ? '總進度' : `${categoryFilter} 進度`}</span>
-                            <span className="text-blue-600">{progressPercentage}% 完成</span>
-                        </div>
-                        <div className="h-2.5 w-full bg-gray-100 rounded-full overflow-hidden">
-                            <div className="h-full bg-blue-500 rounded-full transition-all duration-700 ease-out" style={{ width: `${progressPercentage}%` }} />
-                        </div>
-                        <div className="flex justify-between mt-2 text-xs">
-                            <span className="flex items-center gap-1 text-green-600"><Check size={12} /> 已學會: {stats.mastered}</span>
-                            <span className="flex items-center gap-1 text-orange-600"><RotateCcw size={12} /> 需複習: {stats.review}</span>
-                            <span className="flex items-center gap-1 text-gray-400"><CircleDashed size={12} /> 未標記: {stats.unmarked}</span>
-                        </div>
-                        </div>
-                    </div>
-                    </div>
+                <div className="mb-5 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                <p className="text-gray-500 text-xs font-semibold uppercase tracking-wider mb-1">Definition</p>
+                <p className="text-gray-700 leading-relaxed font-serif italic">{word.definition}</p>
                 </div>
-
-                {/* Control Bar */}
-                <div className="max-w-6xl mx-auto px-4 md:px-6 py-6">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-                    <div className="flex items-center gap-2"><TrendingUp size={20} className="text-gray-400" /><h2 className="text-lg font-bold text-gray-800">單字列表</h2></div>
+                {word.collocations && word.collocations.length > 0 && (
+                <div className="mb-4">
+                    <div className="flex items-center gap-2 mb-2">
+                    <div className="p-1 bg-purple-100 rounded text-purple-600"><Brain size={16} /></div>
+                    <p className="text-sm font-bold text-gray-700">寫作搭配詞</p>
+                    </div>
                     <div className="flex flex-wrap gap-2">
-                        <button onClick={handleExport} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors border border-gray-200"><Download size={14} />備份進度 (JSON)</button>
-                        <button onClick={handleImportClick} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors border border-gray-200"><Upload size={14} />還原進度 (JSON)</button>
+                    {word.collocations.map((col, idx) => (
+                        <span key={idx} className="bg-purple-50 text-purple-700 px-2.5 py-1 rounded text-sm border border-purple-100 font-medium">{col}</span>
+                    ))}
                     </div>
+                </div>
+                )}
+                {word.examples && word.examples.length > 0 && (
+                <div className="mb-6">
+                    <div className="flex items-center gap-2 mb-2">
+                    <div className="p-1 bg-gray-100 rounded text-gray-500"><BookOpen size={16} /></div>
+                    <p className="text-sm font-bold text-gray-700">例句</p>
                     </div>
+                    <ul className="space-y-2">
+                    {word.examples.map((ex, idx) => (
+                        <li key={idx} className="text-gray-600 text-sm pl-3 border-l-2 border-gray-200">{ex}</li>
+                    ))}
+                    </ul>
+                </div>
+                )}
 
-                    <div className="flex flex-col md:flex-row gap-4 mb-6">
-                        <div className="relative flex-1">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><Search size={16} className="text-gray-400" /></div>
-                        <input type="text" placeholder="搜尋單字或中文意思..." className="pl-9 pr-4 py-2 w-full bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm transition-all" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
-                        </div>
-                        <div className="flex flex-col sm:flex-row gap-3">
-                        <div className="relative">
-                            <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-500"><Layers size={16} /></div>
-                            <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="pl-9 pr-8 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none w-full sm:w-40 cursor-pointer shadow-sm hover:bg-gray-50 transition-colors">
-                            {availableCategories.map(cat => (<option key={cat} value={cat}>{cat}</option>))}
-                            </select>
-                            <div className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none text-gray-400"><ChevronDown size={14} /></div>
-                        </div>
-                        <div className="flex bg-white p-1 rounded-lg border border-gray-200 shadow-sm overflow-x-auto">
-                            {[{ key: 'all', label: '全部' }, { key: 'unmarked', label: '尚未標記' }, { key: 'review', label: '需複習' }, { key: 'mastered', label: '已學會' }].map((tab) => (
-                            <button key={tab.key} onClick={() => setStatusFilter(tab.key)} className={`px-3 py-1.5 text-sm font-medium rounded-md transition-all whitespace-nowrap ${statusFilter === tab.key ? 'bg-blue-100 text-blue-700 shadow-sm' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'}`}>{tab.label}</button>
-                            ))}
-                        </div>
-                        </div>
-                    </div>
+                {/* AI 功能區 */}
+                {isAIOpen ? (
+                <AIPracticePanel word={word.word} onClose={() => setIsAIOpen(false)} />
+                ) : (
+                <button 
+                    onClick={() => setIsAIOpen(true)}
+                    className="mb-4 w-full flex items-center justify-center gap-2 py-2 bg-indigo-50 text-indigo-600 rounded-lg text-sm font-medium hover:bg-indigo-100 transition-colors border border-indigo-100"
+                >
+                    <Sparkles size={16} />
+                    AI 練習 (Writing Check)
+                </button>
+                )}
 
-                    {filteredList.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {filteredList.map(word => (
-                        <WordCard key={word.id} word={word} status={word.status} note={word.note} onStatusChange={handleStatusChange} onNoteChange={handleNoteChange} />
-                        ))}
-                    </div>
-                    ) : (
-                    <div className="text-center py-20 bg-white rounded-xl border border-dashed border-gray-300">
-                        <div className="mx-auto w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4"><Filter className="text-gray-400" /></div>
-                        <p className="text-gray-500 font-medium mb-1">沒有符合條件的單字</p>
-                        <p className="text-gray-400 text-sm mb-4">嘗試切換分類、狀態過濾器或搜尋關鍵字</p>
-                        <button onClick={() => { setStatusFilter('all'); setCategoryFilter('All Lists'); setSearchTerm(''); }} className="text-blue-600 text-sm hover:underline font-medium">重置所有過濾條件</button>
-                    </div>
-                    )}
+                <div className="mb-4 mt-auto">
+                <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-2 text-gray-400"><PenLine size={14} /><span className="text-xs font-medium">個人筆記</span></div>
+                        {localNote && localNote !== note && <span className="text-xs text-orange-500 font-medium">編輯中 (點擊外部以儲存)</span>}
                 </div>
-                <div className="text-center text-xs text-gray-400 mt-8 pb-8">
-                    進度與筆記會自動儲存在您的瀏覽器中 (LocalStorage)。<br/>
-                    請記得點擊筆記框外部以確認儲存。
+                <textarea
+                    value={localNote}
+                    onChange={(e) => setLocalNote(e.target.value)}
+                    onBlur={handleNoteBlur}
+                    placeholder="點擊此處新增記憶筆記..."
+                    className="w-full text-sm p-3 bg-yellow-50 border border-yellow-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-200 resize-none transition-all placeholder-gray-400 text-gray-700 min-h-[60px]"
+                />
                 </div>
+                <div className="grid grid-cols-2 gap-3 pt-4 border-t border-gray-100">
+                <button onClick={() => onStatusChange(word.id, 'review')} className={`flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-all ${isReview ? 'bg-orange-100 text-orange-800 ring-2 ring-orange-200' : 'bg-white text-gray-500 border border-gray-200 hover:bg-orange-50'}`}><RotateCcw size={16} />需複習</button>
+                <button onClick={() => onStatusChange(word.id, 'mastered')} className={`flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-all ${isMastered ? 'bg-green-100 text-green-800 ring-2 ring-green-200' : 'bg-gray-900 text-white hover:bg-gray-700 shadow-md'}`}><Check size={16} />已學會</button>
                 </div>
-            );
+            </div>
+            </div>
+        );
+    };
+
+    // ==========================================
+    //  組件：AI 練習面板
+    // ==========================================
+    const AIPracticePanel = ({ word, onClose }) => {
+        const [sentence, setSentence] = useState("");
+        const [isLoading, setIsLoading] = useState(false);
+        const [result, setResult] = useState(null);
+
+        const handleCheck = async () => {
+            if (!sentence.trim()) return;
+            setIsLoading(true);
+            const aiResponse = await callGeminiAPI(word, sentence);
+            setResult(aiResponse);
+            setIsLoading(false);
         };
 
-        // Render the App
-        const root = createRoot(document.getElementById('root'));
-        root.render(<App />);
-    </script>
+        return (
+            <div className="bg-indigo-50 rounded-lg p-4 mt-4 border border-indigo-100 animate-fade-in">
+            <div className="flex justify-between items-center mb-2">
+                <div className="flex items-center gap-2 text-indigo-700 font-bold">
+                <Sparkles size={16} />
+                <span>AI 造句糾察隊</span>
+                </div>
+                <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
+                <X size={16} />
+                </button>
+            </div>
+
+            {!result ? (
+                <>
+                <p className="text-xs text-gray-500 mb-3">
+                    試著用 <span className="font-bold text-indigo-600">{word}</span> 造一個句子，AI 會幫你檢查文法與搭配詞！
+                </p>
+                <div className="relative">
+                    <textarea
+                    value={sentence}
+                    onChange={(e) => setSentence(e.target.value)}
+                    placeholder={`E.g. The impact of climate change is ${word}...`}
+                    className="w-full text-sm p-3 pr-10 bg-white border border-indigo-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-300 resize-none h-20"
+                    />
+                    <button
+                    onClick={handleCheck}
+                    disabled={isLoading || !sentence.trim()}
+                    className={`absolute bottom-2 right-2 p-1.5 rounded-md transition-all ${
+                        sentence.trim() ? 'bg-indigo-600 text-white hover:bg-indigo-700' : 'bg-gray-200 text-gray-400'
+                    }`}
+                    >
+                    {isLoading ? <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" /> : <Send size={14} />}
+                    </button>
+                </div>
+                </>
+            ) : (
+                <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded ${result.isCorrect ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                    {result.isCorrect ? 'Correct Usage' : 'Needs Improvement'}
+                    </span>
+                    <span className="text-xs font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded">
+                    {result.score}
+                    </span>
+                </div>
+                
+                <div className="bg-white p-3 rounded border border-indigo-100">
+                    <p className="text-xs text-gray-500 font-bold mb-1">AI 建議：</p>
+                    <p className="text-sm text-gray-700">{result.feedback}</p>
+                </div>
+
+                <div className="bg-green-50 p-3 rounded border border-green-100">
+                    <p className="text-xs text-green-600 font-bold mb-1">Band 8+ 優化句：</p>
+                    <p className="text-sm text-gray-800 italic">"{result.improved}"</p>
+                </div>
+
+                <button 
+                    onClick={() => { setResult(null); setSentence(""); }}
+                    className="text-xs text-indigo-600 underline hover:text-indigo-800 w-full text-center mt-2"
+                >
+                    再試一次
+                </button>
+                </div>
+            )}
+            </div>
+        );
+    };
+
+    // ==========================================
+    //  主應用程式 (App 組件)
+    // ==========================================
+    const App = () => {
+        // --- 修改 1: 建立分類並使用自然排序 (Natural Sort) 解決 1, 10, 2 問題 ---
+        const availableCategories = useMemo(() => {
+            const categories = new Set(INITIAL_DATA.map(w => w.category));
+            // 使用 localeCompare 加上 numeric: true 來進行數字自然排序
+            // 並且不加入 'All Lists'
+            return Array.from(categories).sort((a, b) => 
+                a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
+            );
+        }, []);
+
+        const [wordStates, setWordStates] = useState({});
+        const [wordNotes, setWordNotes] = useState({});
+        const [statusFilter, setStatusFilter] = useState('all');
+        
+        // --- 修改 2: 初始化時預設為第一個分類 (通常是 Sublist 1)，而非 All Lists ---
+        const [categoryFilter, setCategoryFilter] = useState(availableCategories[0]);
+        
+        const [searchTerm, setSearchTerm] = useState('');
+        const fileInputRef = useRef(null);
+
+        // 初始化：從 localStorage 載入
+        useEffect(() => {
+            const savedProgress = JSON.parse(localStorage.getItem('ielts-vocab-progress')) || {};
+            const savedNotes = JSON.parse(localStorage.getItem('ielts-vocab-notes')) || {};
+            setWordStates(savedProgress);
+            setWordNotes(savedNotes);
+        }, []);
+
+        const handleStatusChange = (id, newStatus) => {
+            const idStr = String(id);
+            const newStates = { ...wordStates, [idStr]: newStatus };
+            setWordStates(newStates);
+            localStorage.setItem('ielts-vocab-progress', JSON.stringify(newStates));
+        };
+
+        const handleNoteChange = (id, note) => {
+            const idStr = String(id);
+            const newNotes = { ...wordNotes, [idStr]: note };
+            setWordNotes(newNotes);
+            localStorage.setItem('ielts-vocab-notes', JSON.stringify(newNotes));
+        };
+
+        const handleSyncData = (newProgress, newNotes) => {
+            setWordStates(newProgress || {});
+            setWordNotes(newNotes || {});
+            localStorage.setItem('ielts-vocab-progress', JSON.stringify(newProgress || {}));
+            localStorage.setItem('ielts-vocab-notes', JSON.stringify(newNotes || {}));
+        };
+
+        const handleExport = () => {
+            const backupData = { progress: wordStates, notes: wordNotes, exportedAt: new Date().toISOString(), version: "1.2" };
+            const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ielts-vocab-backup-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        };
+
+        const handleImportClick = () => {
+            fileInputRef.current.click();
+        };
+
+        const handleFileChange = (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+            try {
+                const importedData = JSON.parse(e.target.result);
+                if (importedData.progress) {
+                if (confirm("這將會覆蓋您目前的進度。確定要還原嗎？")) {
+                    handleSyncData(importedData.progress, importedData.notes);
+                    alert("還原成功：本地進度已從備份檔案還原。");
+                }
+                } else {
+                    alert("錯誤：無效的備份檔案。");
+                }
+            } catch (err) {
+                alert("讀取錯誤：無法解析備份檔案。");
+            }
+            event.target.value = '';
+            };
+            reader.readAsText(file);
+        };
+
+        const { filteredList, stats } = useMemo(() => {
+            const fullList = INITIAL_DATA.map(word => ({
+            ...word,
+            status: wordStates[String(word.id)] || 'unmarked',
+            note: wordNotes[String(word.id)] || ''
+            }));
+
+            // --- 修改 3: 移除 All Lists 邏輯，強制先過濾分類，提升效能 ---
+            // 這裡不再判斷 if (categoryFilter !== 'All Lists')，直接過濾
+            let listAfterCategory = fullList.filter(w => w.category === categoryFilter);
+
+            if (searchTerm) {
+            const lowerTerm = searchTerm.toLowerCase();
+            listAfterCategory = listAfterCategory.filter(w => 
+                w.word.toLowerCase().includes(lowerTerm) || 
+                w.meaning.includes(lowerTerm)
+            );
+            }
+
+            const finalFilteredList = listAfterCategory.filter(word => {
+            if (statusFilter === 'all') return true;
+            return word.status === statusFilter;
+            });
+
+            const currentStats = {
+            total: listAfterCategory.length,
+            mastered: listAfterCategory.filter(w => w.status === 'mastered').length,
+            review: listAfterCategory.filter(w => w.status === 'review').length,
+            unmarked: listAfterCategory.filter(w => w.status === 'unmarked').length
+            };
+
+            return { filteredList: finalFilteredList, stats: currentStats };
+        }, [wordStates, wordNotes, statusFilter, categoryFilter, searchTerm]);
+
+        const progressPercentage = stats.total > 0 ? Math.round((stats.mastered / stats.total) * 100) : 0;
+
+        return (
+            <div className="min-h-screen bg-gray-50 text-gray-800 font-sans pb-12">
+            <input type="file" ref={fileInputRef} onChange={handleFileChange} style={{ display: 'none' }} accept=".json" />
+
+            {/* Header */}
+            <div className="bg-white border-b border-gray-200 sticky top-0 z-20 shadow-sm">
+                <div className="max-w-6xl mx-auto px-4 md:px-6 py-4">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                    <div className="bg-blue-600 p-2 rounded-lg text-white"><GraduationCap size={24} /></div>
+                    <div><h1 className="text-xl md:text-2xl font-bold text-gray-900">IELTS Vocab Master</h1><p className="text-xs text-gray-500">Standalone Version</p></div>
+                    </div>
+                    <div className="flex-1 max-w-md w-full">
+                    <div className="flex justify-between text-xs font-medium text-gray-500 mb-1.5">
+                        {/* 修正顯示文字，直接顯示當前分類 */}
+                        <span>{`${categoryFilter} 進度`}</span>
+                        <span className="text-blue-600">{progressPercentage}% 完成</span>
+                    </div>
+                    <div className="h-2.5 w-full bg-gray-100 rounded-full overflow-hidden">
+                        <div className="h-full bg-blue-500 rounded-full transition-all duration-700 ease-out" style={{ width: `${progressPercentage}%` }} />
+                    </div>
+                    <div className="flex justify-between mt-2 text-xs">
+                        <span className="flex items-center gap-1 text-green-600"><Check size={12} /> 已學會: {stats.mastered}</span>
+                        <span className="flex items-center gap-1 text-orange-600"><RotateCcw size={12} /> 需複習: {stats.review}</span>
+                        <span className="flex items-center gap-1 text-gray-400"><CircleDashed size={12} /> 未標記: {stats.unmarked}</span>
+                    </div>
+                    </div>
+                </div>
+                </div>
+            </div>
+
+            {/* Control Bar */}
+            <div className="max-w-6xl mx-auto px-4 md:px-6 py-6">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                <div className="flex items-center gap-2"><TrendingUp size={20} className="text-gray-400" /><h2 className="text-lg font-bold text-gray-800">單字列表</h2></div>
+                <div className="flex flex-wrap gap-2">
+                    <button onClick={handleExport} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors border border-gray-200"><Download size={14} />備份進度 (JSON)</button>
+                    <button onClick={handleImportClick} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors border border-gray-200"><Upload size={14} />還原進度 (JSON)</button>
+                </div>
+                </div>
+
+                <div className="flex flex-col md:flex-row gap-4 mb-6">
+                    <div className="relative flex-1">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><Search size={16} className="text-gray-400" /></div>
+                    <input type="text" placeholder="搜尋單字或中文意思..." className="pl-9 pr-4 py-2 w-full bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm transition-all" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-3">
+                    <div className="relative">
+                        <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-500"><Layers size={16} /></div>
+                        <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="pl-9 pr-8 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none w-full sm:w-40 cursor-pointer shadow-sm hover:bg-gray-50 transition-colors">
+                        {/* 這裡不再手動添加 'All Lists'，只顯示 availableCategories */}
+                        {availableCategories.map(cat => (<option key={cat} value={cat}>{cat}</option>))}
+                        </select>
+                        <div className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none text-gray-400"><ChevronDown size={14} /></div>
+                    </div>
+                    <div className="flex bg-white p-1 rounded-lg border border-gray-200 shadow-sm overflow-x-auto">
+                        {[{ key: 'all', label: '全部' }, { key: 'unmarked', label: '尚未標記' }, { key: 'review', label: '需複習' }, { key: 'mastered', label: '已學會' }].map((tab) => (
+                        <button key={tab.key} onClick={() => setStatusFilter(tab.key)} className={`px-3 py-1.5 text-sm font-medium rounded-md transition-all whitespace-nowrap ${statusFilter === tab.key ? 'bg-blue-100 text-blue-700 shadow-sm' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'}`}>{tab.label}</button>
+                        ))}
+                    </div>
+                    </div>
+                </div>
+
+                {filteredList.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {filteredList.map(word => (
+                    <WordCard key={word.id} word={word} status={word.status} note={word.note} onStatusChange={handleStatusChange} onNoteChange={handleNoteChange} />
+                    ))}
+                </div>
+                ) : (
+                <div className="text-center py-20 bg-white rounded-xl border border-dashed border-gray-300">
+                    <div className="mx-auto w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4"><Filter className="text-gray-400" /></div>
+                    <p className="text-gray-500 font-medium mb-1">沒有符合條件的單字</p>
+                    <p className="text-gray-400 text-sm mb-4">嘗試切換分類、狀態過濾器或搜尋關鍵字</p>
+                    {/* 修改重置按鈕邏輯：重置時回到 availableCategories[0] */}
+                    <button onClick={() => { setStatusFilter('all'); setCategoryFilter(availableCategories[0]); setSearchTerm(''); }} className="text-blue-600 text-sm hover:underline font-medium">重置所有過濾條件</button>
+                </div>
+                )}
+            </div>
+            <div className="text-center text-xs text-gray-400 mt-8 pb-8">
+                進度與筆記會自動儲存在您的瀏覽器中 (LocalStorage)。<br/>
+                請記得點擊筆記框外部以確認儲存。
+            </div>
+            </div>
+        );
+    };
+
+    // Render the App
+    const root = createRoot(document.getElementById('root'));
+    root.render(<App />);
+</script>
 </body>
 </html>
